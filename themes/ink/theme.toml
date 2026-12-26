@@ -1,0 +1,7 @@
+name = "Ink"
+license = "MIT"
+description = "A clean, minimalist Paper & Ink personal blog theme for Hugo."
+min_version = "0.100.0"
+
+[author]
+  name = "ThinkerYu"

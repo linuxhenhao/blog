@@ -1,0 +1,21 @@
+{{ define "main" }}
+{{- $title := .Title -}}
+{{- if eq .Data.Plural "tags" -}}{{ $title = "标签" }}{{- end -}}
+{{- if eq .Data.Plural "categories" -}}{{ $title = "分类" }}{{- end -}}
+
+<header class="page-header">
+  <h1 class="page-title">{{ $title }}</h1>
+  <span class="page-count">共 {{ len .Data.Terms }} 项</span>
+</header>
+
+<ul class="terms-list">
+  {{- range .Data.Terms.ByCount }}
+  <li class="terms-item">
+    <a class="terms-link" href="{{ .Page.RelPermalink }}">
+      <span class="terms-name">{{ .Page.Title }}</span>
+      <span class="terms-count">{{ .Count }}</span>
+    </a>
+  </li>
+  {{- end }}
+</ul>
+{{ end }}

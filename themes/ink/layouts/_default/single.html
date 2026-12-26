@@ -1,0 +1,81 @@
+{{ define "main" }}
+{{- $hasTOC := and (ne .Params.toc false) (.Site.Params.toc | default true) (strings.Contains .TableOfContents "<li>") }}
+<article class="article{{ if $hasTOC }} has-toc{{ end }}">
+  <header class="article-header">
+    <h1 class="article-title">{{ .Title }}</h1>
+    {{- if not .Date.IsZero }}
+    <div class="article-meta">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006年01月02日" }}</time>
+      {{- if eq .Section "post" }}
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span>约 {{ .WordCount }} 字</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span>预计 {{ .ReadingTime }} 分钟</span>
+      {{- end }}
+      {{- with .Params.categories }}
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span class="article-categories">
+        {{- range $i, $cat := . }}
+          {{- if $i }} / {{ end }}
+          <a href="{{ printf "/categories/%s/" ($cat | urlize) | relURL }}">{{ $cat }}</a>
+        {{- end }}
+      </span>
+      {{- end }}
+    </div>
+    {{- end }}
+  </header>
+
+  {{- if $hasTOC }}
+  <details class="toc-inline">
+    <summary class="toc-summary">目录</summary>
+    <nav class="toc-nav" aria-label="文章目录">
+      {{ .TableOfContents }}
+    </nav>
+  </details>
+  {{- end }}
+
+  <div class="article-layout">
+    <div class="article-content prose">
+      {{ .Content }}
+    </div>
+
+    {{- if $hasTOC }}
+    <aside class="toc-aside" aria-label="文章目录">
+      <div class="toc-aside-inner">
+        <div class="toc-aside-title">目录</div>
+        {{ .TableOfContents }}
+      </div>
+    </aside>
+    {{- end }}
+  </div>
+
+  {{- with .Params.tags }}
+  <footer class="article-tags">
+    {{- range . }}
+      <a class="tag-link" href="{{ printf "/tags/%s/" (. | urlize) | relURL }}">#{{ . }}</a>
+    {{- end }}
+  </footer>
+  {{- end }}
+
+  {{- if eq .Section "post" }}
+  {{- if or .PrevInSection .NextInSection }}
+  <nav class="post-nav" aria-label="上下篇导航">
+    <div class="post-nav-item post-nav-prev">
+      {{- with .NextInSection }}
+      <span class="post-nav-label">← 较新</span>
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+      {{- end }}
+    </div>
+    <div class="post-nav-item post-nav-next">
+      {{- with .PrevInSection }}
+      <span class="post-nav-label">较早 →</span>
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+      {{- end }}
+    </div>
+  </nav>
+  {{- end }}
+  {{- end }}
+
+  {{- partial "comments.html" . -}}
+</article>
+{{ end }}

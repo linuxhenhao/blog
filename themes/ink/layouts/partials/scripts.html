@@ -1,0 +1,44 @@
+{{- $script := resources.Get "js/main.js" | minify | fingerprint }}
+<script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" defer></script>
+
+{{- $hasMath := and .IsPage (ne .Params.math false) (or .Params.math (and .Site.Params.math (or (strings.Contains .RawContent "$") (strings.Contains .RawContent "\\(") (strings.Contains .RawContent "\\[")))) }}
+{{- if $hasMath }}
+<script defer src="{{ "vendor/katex/katex.min.js" | relURL }}"></script>
+<script defer src="{{ "vendor/katex/auto-render.min.js" | relURL }}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var content = document.querySelector('.article-content');
+    if (!content || typeof renderMathInElement !== 'function') return;
+
+    // Preserve inline $$...$$ from legacy mmark posts while keeping standalone $$...$$ as display math
+    var paragraphs = content.querySelectorAll('p');
+    paragraphs.forEach(function (p) {
+      var text = p.textContent.trim();
+      var isStandaloneBlock = text.startsWith('$$') && text.endsWith('$$') && text.indexOf('$$', 2) === text.length - 2;
+      if (isStandaloneBlock) {
+        p.classList.add('math-block');
+      }
+    });
+
+    // Render standalone display blocks first
+    content.querySelectorAll('p.math-block').forEach(function (p) {
+      renderMathInElement(p, {
+        delimiters: [{ left: '$$', right: '$$', display: true }],
+        throwOnError: false
+      });
+    });
+
+    // Render remaining math (inline $...$, legacy inline $$...$$, \(...\), \[...\])
+    renderMathInElement(content, {
+      delimiters: [
+        { left: '\\[', right: '\\]', display: true },
+        { left: '$$', right: '$$', display: false },
+        { left: '$', right: '$', display: false },
+        { left: '\\(', right: '\\)', display: false }
+      ],
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      throwOnError: false
+    });
+  });
+</script>
+{{- end }}

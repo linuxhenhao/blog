@@ -1,0 +1,16 @@
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span class="footer-copy">&copy; {{ with .Site.Params.since }}{{ . }}&ndash;{{ end }}{{ now.Year }} {{ .Site.Params.author | default .Site.Title }}</span>
+    <span class="footer-links">
+      {{- with .Site.Params.social.github }}
+        <a href="{{ . }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      {{- end }}
+      {{- with .Site.Params.social.linkedin }}
+        <a href="{{ . }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      {{- end }}
+      {{- with .Site.Home.OutputFormats.Get "RSS" }}
+        <a href="{{ .RelPermalink }}">RSS</a>
+      {{- end }}
+    </span>
+  </div>
+</footer>

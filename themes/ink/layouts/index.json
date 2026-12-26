@@ -1,0 +1,15 @@
+{{- $items := slice -}}
+{{- range (where .Site.RegularPages "Section" "post") -}}
+  {{- $body := .Plain | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace -}}
+  {{- $summary := .Summary | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace | truncate 140 -}}
+  {{- $items = $items | append (dict
+    "title" .Title
+    "url" .RelPermalink
+    "date" (.Date.Format "2006-01-02")
+    "categories" (.Params.categories | default slice)
+    "tags" (.Params.tags | default slice)
+    "summary" $summary
+    "content" $body
+  ) -}}
+{{- end -}}
+{{- $items | jsonify -}}
